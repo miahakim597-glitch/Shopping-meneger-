@@ -1,0 +1,117 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() && request.auth.uid == 'FlV9o9TyHGS1UbdpXPbkbL3khZe2';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidShopProfile(data) {
+      return data.ownerUid is string &&
+             data.ownerUid == 'FlV9o9TyHGS1UbdpXPbkbL3khZe2' &&
+             data.shopName is string &&
+             data.shopName == 'HAKIM SHOP MANAGER' &&
+             data.language is string &&
+             data.language in ['bn', 'en'] &&
+             data.currency is string &&
+             data.currency.size() >= 1 &&
+             data.currency.size() <= 8 &&
+             (!('ownerEmail' in data) || (data.ownerEmail is string && data.ownerEmail.size() <= 120)) &&
+             (!('ownerPhone' in data) || (data.ownerPhone is string && data.ownerPhone.size() <= 32));
+    }
+
+    function isValidCloudBackup(data) {
+      return data.ownerUid is string &&
+             data.ownerUid == 'FlV9o9TyHGS1UbdpXPbkbL3khZe2' &&
+             data.fileName is string &&
+             data.fileName.size() >= 1 &&
+             data.fileName.size() <= 120 &&
+             data.recordCount is int &&
+             data.recordCount >= 0 &&
+             data.checksum is string &&
+             data.checksum.size() >= 8 &&
+             data.checksum.size() <= 128 &&
+             data.summary is map &&
+             data.snapshot is map &&
+             (!('appVersion' in data) || (data.appVersion is string && data.appVersion.size() <= 32));
+    }
+
+    match /shops/{ownerUid}/profile/{profileId} {
+      allow get: if isSuperAdmin() && ownerUid == 'FlV9o9TyHGS1UbdpXPbkbL3khZe2' && profileId == 'main';
+      allow list: if isSuperAdmin() && ownerUid == 'FlV9o9TyHGS1UbdpXPbkbL3khZe2';
+
+      allow create: if isSuperAdmin() &&
+                       ownerUid == 'FlV9o9TyHGS1UbdpXPbkbL3khZe2' &&
+                       profileId == 'main' &&
+                       incoming().ownerUid == request.auth.uid &&
+                       incoming().keys().hasAll(['ownerUid', 'shopName', 'language', 'currency', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['ownerUid', 'shopName', 'ownerEmail', 'ownerPhone', 'language', 'currency', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidShopProfile(incoming());
+
+      allow update: if isSuperAdmin() &&
+                       ownerUid == 'FlV9o9TyHGS1UbdpXPbkbL3khZe2' &&
+                       profileId == 'main' &&
+                       isValidShopProfile(incoming()) &&
+                       incoming().ownerUid == existing().ownerUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['shopName', 'ownerEmail', 'ownerPhone', 'language', 'currency', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    match /shops/{ownerUid}/backups/{backupId} {
+      allow get: if isSuperAdmin() && ownerUid == 'FlV9o9TyHGS1UbdpXPbkbL3khZe2' && isValidId(backupId);
+      allow list: if isSuperAdmin() && ownerUid == 'FlV9o9TyHGS1UbdpXPbkbL3khZe2';
+
+      allow create: if isSuperAdmin() &&
+                       ownerUid == 'FlV9o9TyHGS1UbdpXPbkbL3khZe2' &&
+                       isValidId(backupId) &&
+                       incoming().ownerUid == request.auth.uid &&
+                       incoming().keys().hasAll(['ownerUid', 'fileName', 'recordCount', 'checksum', 'summary', 'snapshot', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['ownerUid', 'fileName', 'recordCount', 'checksum', 'summary', 'snapshot', 'appVersion', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidCloudBackup(incoming());
+
+      allow update: if isSuperAdmin() &&
+                       ownerUid == 'FlV9o9TyHGS1UbdpXPbkbL3khZe2' &&
+                       isValidId(backupId) &&
+                       isValidCloudBackup(incoming()) &&
+                       incoming().ownerUid == existing().ownerUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['fileName', 'recordCount', 'checksum', 'summary', 'snapshot', 'appVersion', 'updatedAt']);
+
+      allow delete: if isSuperAdmin() && ownerUid == 'FlV9o9TyHGS1UbdpXPbkbL3khZe2' && isValidId(backupId);
+    }
+  }
+}

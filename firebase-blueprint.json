@@ -1,0 +1,102 @@
+{
+  "entities": {
+    "ShopProfile": {
+      "title": "ShopProfile",
+      "description": "Owner-only HAKIM SHOP MANAGER profile stored under the designated Super Admin UID.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Must equal the designated Super Admin UID FlV9o9TyHGS1UbdpXPbkbL3khZe2."
+        },
+        "shopName": {
+          "type": "string",
+          "description": "Official shop name HAKIM SHOP MANAGER."
+        },
+        "ownerEmail": {
+          "type": "string",
+          "description": "Owner email address."
+        },
+        "ownerPhone": {
+          "type": "string",
+          "description": "Owner phone number."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["bn", "en"]
+        },
+        "currency": {
+          "type": "string",
+          "description": "Currency symbol (৳)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update."
+        }
+      },
+      "required": ["ownerUid", "shopName", "language", "currency", "createdAt", "updatedAt"]
+    },
+    "CloudBackup": {
+      "title": "CloudBackup",
+      "description": "Structured offline-to-cloud backup snapshot owned exclusively by the Super Admin.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Designated Super Admin UID."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Backup snapshot label."
+        },
+        "recordCount": {
+          "type": "integer",
+          "description": "Total records included in the snapshot."
+        },
+        "checksum": {
+          "type": "string",
+          "description": "SHA-256 verification checksum."
+        },
+        "summary": {
+          "type": "object",
+          "description": "Structured summary counts and totals."
+        },
+        "snapshot": {
+          "type": "object",
+          "description": "Structured native map backup of local Room tables."
+        },
+        "appVersion": {
+          "type": "string",
+          "description": "App version string."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update."
+        }
+      },
+      "required": ["ownerUid", "fileName", "recordCount", "checksum", "summary", "snapshot", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/shops/{ownerUid}/profile/{profileId}": {
+      "schema": { "$ref": "#/entities/ShopProfile" },
+      "description": "Super Admin shop profile document (profileId = main)."
+    },
+    "/shops/{ownerUid}/backups/{backupId}": {
+      "schema": { "$ref": "#/entities/CloudBackup" },
+      "description": "Owner-only cloud backup snapshots."
+    }
+  }
+}

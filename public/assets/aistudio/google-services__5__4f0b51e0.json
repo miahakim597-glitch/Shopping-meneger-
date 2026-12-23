@@ -1,0 +1,69 @@
+{
+  "project_info": {
+    "project_number": "81919314160",
+    "firebase_url": "https://abdul-hakim-tedars-default-rtdb.firebaseio.com",
+    "project_id": "abdul-hakim-tedars",
+    "storage_bucket": "abdul-hakim-tedars.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:81919314160:android:746c2ee85f9a9a628d5a35",
+        "android_client_info": {
+          "package_name": "com.busines"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "81919314160-raogrtehrn6m93oghmdiq9t7vnq45fht.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAYw615uM1c3k3C9b0aesdXf2ZRNDHXVJc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "81919314160-raogrtehrn6m93oghmdiq9t7vnq45fht.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:81919314160:android:c684164f5ff5ae6e8d5a35",
+        "android_client_info": {
+          "package_name": "com.hakim"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "81919314160-raogrtehrn6m93oghmdiq9t7vnq45fht.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAYw615uM1c3k3C9b0aesdXf2ZRNDHXVJc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "81919314160-raogrtehrn6m93oghmdiq9t7vnq45fht.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

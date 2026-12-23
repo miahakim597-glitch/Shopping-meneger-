@@ -1,0 +1,6 @@
+{
+  "name": "HAKIM SHOP MANAGER",
+  "description": "Complete offline-first Android shop management, POS, inventory, due tracking, cashbook, accounting, and optional cloud backup application.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
